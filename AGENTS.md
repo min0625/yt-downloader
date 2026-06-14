@@ -20,7 +20,7 @@
 
 ## Document and Comment Language
 
-- 文件（如 `README.md`、`AGENTS.md`、`MEMORY.md`、`memory/*.md`）預設使用 zh-TW。
+- 文件（如 `README.md`、`AGENTS.md`）預設使用 zh-TW。
 - 程式碼（`.py`、`.toml` 等）內的所有文字（docstring、comment、error message、UI label）**統一使用英文**；`README.md` 例外。
 - 對外 API、CLI 旗標與既有公開介面名稱不得僅因語系調整而變更。
 - 進行翻譯或語氣調整時，需保持技術語意與可執行指令不變。
@@ -78,75 +78,31 @@ Skill 文件位於 `.agents/skills/*/SKILL.md`。
 - 遇到特定領域任務時，優先讀取對應 skill（例如 `uv-package-manager`、`python-pro`、`python-configuration`）。
 - 進行該領域的實作前，先吸收對應 skill 指引。
 
-## Serena MCP Server
+## Serena MCP Server and Agent Memory
 
-本專案已整合 [Serena](https://github.com/oraios/serena) 語意編碼工具：
+本專案已整合 [Serena](https://github.com/oraios/serena) 語意編碼工具，並以 **Serena memories（`.serena/memories/`）作為唯一的跨 session 長期專案記憶**（已取代舊有的 `MEMORY.md`／`memory/*.md`）。
+
+### 配置
 
 - **MCP 伺服器設定**：`.vscode/mcp.json`（VS Code 自動啟動 Serena）
 - **Copilot Hooks**：`.github/hooks/serena-hooks.json`（SessionStart 自動 activate、PreToolUse remind）
 - **專案設定**：`.serena/project.yml`（語言：Python、編碼：UTF-8）
-- **Serena 記憶**：`.serena/memories/`（獨立於 `MEMORY.md` 的 Serena 內部記憶存放區）
+- **記憶存放區**：`.serena/memories/*.md`
 
-Agent 使用 Serena 時，務必先呼叫 `initial_instructions` 工具讀取操作手冊，再進行符號分析與編輯。
+### Required Workflow（對本 repo 的 AI Agent 強制要求）
 
-## Agent Memory Mechanism (`MEMORY.md`)
+- 使用 Serena 前，務必先呼叫 `initial_instructions` 讀取操作手冊，再進行符號分析、編輯與記憶操作。
+- 任務開始：以 `mem:core` 為入口讀取記憶，依其中的 `mem:` 參照按需展開（progressive discovery）。
+- 任務進行中：發現可重用知識先整理成精簡筆記。
+- 任務結束前：用 Serena 的記憶工具（`write_memory`／`edit_memory`）更新對應記憶；變更檔案結構時同步更新 `mem:core` 的 graph 參照與 `mem:memory_maintenance`。
 
-`MEMORY.md` 為跨回合共享的長期專案記憶。
+### What to Record
 
-以下規範對本 repo 的 AI Agent 為強制要求。
+- **要保存**：穩定命令、環境注意事項、架構事實、可重現的除錯陷阱、可跨 session 重用的決策與團隊慣例；僅限 repo 範圍資訊。
+- **不要保存**：機密／Token／個資／機器私有路徑、暫時性錯誤與短期日誌、未驗證推測、一次性任務對話、git 歷史可推得的 changelog，以及已在 `AGENTS.md`／`README.md` 充分描述的重複內容。
 
-### Required Workflow
+### Quality and Maintenance
 
-- 任務開始：進行主要實作前先讀取 `MEMORY.md`。
-- 任務進行中：若發現可重用知識，先整理成精簡筆記。
-- 任務結束前：更新 `MEMORY.md`（必要時含 `memory/*.md`）再交付。
-- 若沒有可長期重用資訊，避免寫入噪音內容。
-
-### What to Preserve
-
-- 穩定命令、環境注意事項、架構事實、可重現的除錯模式。
-- 可跨 session 重用的決策與團隊慣例。
-- 僅保存 repo 範圍資訊，不保存一次性任務對話。
-
-### What Not to Preserve
-
-- 機密、Token、個資、或機器專屬私有路徑。
-- 暫時性錯誤、短期日誌、未驗證推測。
-- 已在 `AGENTS.md`／`README.md` 充分描述且無額外價值的重複內容。
-
-### Purpose
-
-- 保存跨 session 的穩定專案知識。
-- 降低重複探索命令、架構與常見陷阱的成本。
-- 將長期可重用資訊放在記憶，而非任務流水帳。
-
-### Location
-
-- 主索引：repo 根目錄 `MEMORY.md`
-- 細節頁：`memory/*.md`（視需要建立）
-
-### Maintenance Rules
-
-- 若 `MEMORY.md` 不存在，請依本文件建議章節建立。
-- `MEMORY.md` 應維持索引型摘要；詳細內容移至 `memory/*.md`。
-- 高訊號內容放前面，前 200 行優先保留核心資訊。
-- 只更新可重用、repo 範圍內的知識。
-- 內容保持精簡、可執行、可驗證。
-- 發現過時資訊時，應替換或刪除，不採無限追加。
-- 絕不寫入機密、Token、個資、或機器私有路徑。
-- 每次編輯記憶時，需同步更新 `## Last Updated`（日期＋原因）。
-
-### Suggested Sections
-
-- `## Quick Facts`
-- `## Commands`
-- `## Architecture Notes`
-- `## Pitfalls`
-- `## Decisions`
-- `## Last Updated`
-
-### Entry Quality Standards
-
-- 使用祈使句與可驗證敘述（命令、路徑、條件）。
-- 優先採「當 X 時，做 Y」格式。
-- 若摘要過長，改連結到 `memory/*.md` 細節頁（如 `memory/debugging.md`）。
+- 採 Serena 風格：密集的 agent 筆記而非散文；優先 invariants 與精簡條列，使用祈使句與可驗證敘述（命令、路徑、條件）。
+- 維持記憶 graph：`mem:core` 為根並參照各領域記憶；過長主題拆分為獨立記憶並以 `mem:` 互連。
+- 發現過時資訊時替換或刪除，不採無限追加。詳細維護規範見 `mem:memory_maintenance`。
