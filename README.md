@@ -14,7 +14,7 @@
 主要檔案：
 
 - `AGENTS.md`：AI Agent 協作規範
-- `MEMORY.md`：專案長期記憶
+- `.serena/memories/`：AI Agent 跨 session 長期專案記憶
 - `src/yt_downloader/__main__.py`：程式入口點（模式偵測、參數解析、服務分派）
 - `src/yt_downloader/gui.py`：GUI 模組（NiceGUI 3.x）
 - `src/yt_downloader/services/`：下載服務層（video / audio / subtitle）

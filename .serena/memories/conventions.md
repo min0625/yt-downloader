@@ -3,8 +3,8 @@
 ## Language Policy
 
 - Code text (docstrings, comments, error messages, UI labels): **English only**
-- Documentation (README.md, AGENTS.md, MEMORY.md): **zh-TW**
-- Exception: `README.md` may contain zh-TW prose
+- Documentation (README.md, AGENTS.md, etc.): prose in **zh-TW**, Markdown section headings in **English**
+- Public interface names (CLI flags, external API names) must not change just for language reasons
 
 ## Code Style
 
