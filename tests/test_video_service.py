@@ -187,6 +187,4 @@ def test_video_download_with_bundled_ffmpeg(
         == "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
     )
     assert instance.options["merge_output_format"] == "mp4"
-    assert instance.options.get("ffmpeg_location") == str(
-        Path("/bundled/bin/ffmpeg").parent
-    )
+    assert instance.options.get("ffmpeg_location") == "/bundled/bin/ffmpeg"
