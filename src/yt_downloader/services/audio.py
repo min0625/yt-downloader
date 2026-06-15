@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-import importlib
-from pathlib import Path
-
 from yt_downloader.errors import DownloadError, InputError
-from yt_downloader.services.base import DownloadRequest, _base_ydl_opts, _has_ffmpeg
+from yt_downloader.services.base import (
+    DownloadRequest,
+    _base_ydl_opts,
+    _get_youtube_dl,
+    _has_ffmpeg,
+)
 
 AUDIO_FORMATS = ("mp3", "m4a")
 
@@ -17,16 +19,9 @@ class AudioDownloadService:
             )
 
         request.output_dir.mkdir(parents=True, exist_ok=True)
-        output_template = str(Path(request.output_dir) / "%(title)s.%(ext)s")
+        output_template = str(request.output_dir / "%(title)s.%(ext)s")
 
-        try:
-            yt_dlp_module = importlib.import_module("yt_dlp")
-            youtube_dl = yt_dlp_module.YoutubeDL
-        except ModuleNotFoundError as exc:
-            raise DownloadError(
-                "Missing yt-dlp dependency, run `uv sync --dev` first"
-            ) from exc
-
+        youtube_dl = _get_youtube_dl()
         ydl_opts: dict = {
             **_base_ydl_opts(),
             "noplaylist": True,
