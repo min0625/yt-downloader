@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import importlib
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
+
+from yt_downloader.errors import DownloadError
 
 
 @dataclass(frozen=True)
@@ -59,3 +62,13 @@ def _base_ydl_opts() -> dict:
     if ffmpeg_location is not None:
         opts["ffmpeg_location"] = ffmpeg_location
     return opts
+
+
+def _get_youtube_dl() -> type:
+    """Return the YoutubeDL class from yt-dlp, or raise DownloadError."""
+    try:
+        return importlib.import_module("yt_dlp").YoutubeDL
+    except ModuleNotFoundError as exc:
+        raise DownloadError(
+            "Missing yt-dlp dependency, run `uv sync --dev` first"
+        ) from exc

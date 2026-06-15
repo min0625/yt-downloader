@@ -201,9 +201,7 @@ def _build_ui() -> None:
 
         # Start download (io_bound runs in thread pool)
         download_task = run.io_bound(run_download)
-        download_future: asyncio.Future[str | None] = asyncio.ensure_future(
-            download_task
-        )
+        download_future: asyncio.Task[str | None] = asyncio.create_task(download_task)
 
         # Poll progress messages every 300ms until download completes
         while not download_future.done():
